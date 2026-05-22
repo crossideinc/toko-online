@@ -1,0 +1,255 @@
+# Toko Online PWA – Rancangan Lengkap
+
+Dokumen ini merangkum kebutuhan aplikasi **toko online kebutuhan rumah tangga** (sabun, kebersihan, dapur, dll) dengan alur pemesanan tanpa akun dan checkout melalui WhatsApp.
+
+## 1) Tujuan Produk
+
+- Memudahkan ibu rumah tangga memesan kebutuhan harian dari HP.
+- Proses order sesingkat mungkin: pilih produk → isi alamat → kirim order via WhatsApp.
+- Bisa dipakai seperti aplikasi (PWA) tanpa install dari Play Store.
+- Admin mudah kelola produk, stok, diskon, banner, ongkir, dan cetak struk.
+
+## 2) Persona & Use Case Utama
+
+### Persona
+- **Pelanggan**: pengguna mobile, ingin cepat cari barang, lihat promo, dan checkout sederhana.
+- **Admin toko**: pemilik/pegawai, kelola katalog, memproses pesanan WA, dan memantau stok/penjualan.
+
+### Use case utama pelanggan
+1. Buka beranda, cari barang, lihat diskon.
+2. Buka detail produk, atur jumlah.
+3. Hitung ongkir berdasarkan lokasi GPS.
+4. Kirim ringkasan order otomatis ke WhatsApp toko.
+
+### Use case utama admin
+1. Input produk + upload foto galeri.
+2. Atur diskon dengan waktu berakhir.
+3. Atur tarif ongkir per KM dan radius maksimal.
+4. Proses order masuk dan cetak struk.
+
+## 3) Scope Fitur (MVP)
+
+### 3.1 Frontend Pelanggan (mobile-first)
+
+#### Beranda
+- Banner slide (maksimal 5 banner) dari galeri.
+- Grid produk 2 kolom.
+- Nama produk di bawah foto.
+- Harga normal, harga diskon, badge diskon.
+- Filter kategori (Dapur, Kebersihan, Makanan, Perawatan).
+- Pencarian produk realtime.
+
+#### Detail Produk
+- Foto utama produk.
+- Deskripsi singkat.
+- Harga coret + harga diskon.
+- Countdown timer diskon.
+- Input jumlah.
+- Tombol **Pesan via WA**.
+- Tombol share produk (WA / salin link).
+
+#### Keranjang & Checkout
+- Ringkasan item, subtotal, diskon, ongkir, total.
+- Pilihan pengiriman: antar / ambil sendiri.
+- Input nama & alamat pelanggan.
+- Estimasi ongkir berdasarkan jarak (KM).
+- Tampilkan informasi pembayaran (rekening/QRIS).
+- Tombol lanjut ke WhatsApp (deep-link).
+
+#### Pilih Pengiriman
+- Ambil lokasi pelanggan via Browser Geolocation.
+- Hitung jarak ke koordinat toko (Haversine).
+- Tampilkan estimasi ongkir dan estimasi waktu kirim.
+- Validasi radius maksimal pengiriman.
+
+### 3.2 Fitur Inti Backend/Admin
+
+- **Checkout via WhatsApp**: generate pesan otomatis berisi item, jumlah, alamat, ongkir, total.
+- **Diskon Timer**:
+  - Admin atur harga diskon + tanggal berakhir.
+  - Sistem otomatis kembali ke harga normal saat waktu habis.
+- **Auto Cetak Struk**:
+  - Admin dapat trigger print dialog ketika order diproses.
+  - Template struk: thermal 58mm dan A5.
+  - Opsi ekspor PDF.
+- **GPS Ongkos Kirim**:
+  - Tarif per KM configurable.
+  - Radius maksimal configurable.
+- **Input Produk + Galeri**:
+  - Foto, nama, harga, stok, kategori, deskripsi, status aktif/nonaktif.
+- **Manajemen Stok**:
+  - Stok berkurang saat order dikonfirmasi.
+  - Notifikasi stok menipis.
+  - Riwayat mutasi stok masuk/keluar.
+- **Pengaturan Toko**:
+  - Nama, logo, alamat, koordinat GPS, jam operasional, nomor WA, tarif ongkir.
+- **Banner Slide**:
+  - Upload, urutkan, dan tautkan ke produk/kategori.
+
+## 4) Saran Fitur Tambahan (Phase 2)
+
+- Produk unggulan (pin ke atas).
+- Template pesan WA kustom dari admin.
+- Laporan harian/mingguan + produk terlaris + ekspor PDF.
+- Banner status “Toko Sedang Tutup” di luar jam operasional.
+- Nonaktifkan tombol pesan saat toko tutup.
+
+## 5) Arsitektur Teknis yang Disarankan
+
+- **Frontend**: Next.js (App Router) + React + Tailwind CSS.
+- **PWA**: manifest.json + service worker + install prompt.
+- **Backend/Data**: Supabase (PostgreSQL, Storage, RLS).
+- **Hosting**: Vercel (frontend) + Supabase (backend).
+- **Maps/GPS**: Browser Geolocation API + perhitungan Haversine (tanpa API key).
+
+## 6) Desain Data (Skema Tabel)
+
+### products
+- id (uuid, pk)
+- name (text)
+- slug (text, unique)
+- description (text)
+- category_id (uuid, fk)
+- price (numeric)
+- discount_price (numeric, nullable)
+- discount_ends_at (timestamptz, nullable)
+- stock (int)
+- is_active (bool)
+- is_featured (bool)
+- image_url (text)
+- created_at, updated_at
+
+### categories
+- id (uuid, pk)
+- name (text)
+- slug (text, unique)
+- is_active (bool)
+
+### banners
+- id (uuid, pk)
+- image_url (text)
+- title (text)
+- target_type (enum: product/category/url)
+- target_value (text)
+- sort_order (int)
+- is_active (bool)
+
+### store_settings
+- id (uuid, pk)
+- store_name (text)
+- logo_url (text)
+- address (text)
+- latitude (numeric)
+- longitude (numeric)
+- whatsapp_number (text)
+- shipping_rate_per_km (numeric)
+- shipping_max_radius_km (numeric)
+- open_time (time)
+- close_time (time)
+- is_open_override (bool, nullable)
+
+### orders
+- id (uuid, pk)
+- order_code (text, unique)
+- customer_name (text)
+- customer_phone (text, nullable)
+- customer_address (text)
+- customer_latitude (numeric, nullable)
+- customer_longitude (numeric, nullable)
+- delivery_type (enum: delivery/pickup)
+- distance_km (numeric)
+- shipping_fee (numeric)
+- subtotal (numeric)
+- discount_total (numeric)
+- grand_total (numeric)
+- status (enum: pending/confirmed/delivered/cancelled)
+- wa_message (text)
+- created_at, updated_at
+
+### order_items
+- id (uuid, pk)
+- order_id (uuid, fk)
+- product_id (uuid, fk)
+- product_name_snapshot (text)
+- qty (int)
+- unit_price (numeric)
+- unit_discount_price (numeric, nullable)
+- line_total (numeric)
+
+### stock_movements
+- id (uuid, pk)
+- product_id (uuid, fk)
+- type (enum: in/out/adjustment)
+- qty (int)
+- note (text)
+- related_order_id (uuid, nullable)
+- created_at
+
+## 7) Alur Bisnis Inti
+
+### Checkout WA (tanpa akun)
+1. Pelanggan pilih produk dan jumlah.
+2. Sistem hitung harga final (diskon aktif + qty).
+3. Pelanggan pilih pengiriman, isi alamat, dan (opsional) ambil GPS.
+4. Sistem hitung ongkir jika antar.
+5. Sistem membuat teks order terstruktur.
+6. Tombol `https://wa.me/<nomor>?text=<encoded_message>` dibuka.
+
+### Format pesan WA (contoh)
+- Kode order
+- Nama pelanggan
+- Alamat lengkap
+- Daftar item: nama × qty + harga
+- Subtotal, ongkir, total
+- Catatan pembayaran
+
+## 8) Rumus Perhitungan Penting
+
+### Diskon aktif
+- Jika `discount_price` tersedia **dan** `now < discount_ends_at`, pakai harga diskon.
+- Jika tidak, pakai harga normal.
+
+### Haversine (jarak KM)
+- Input: lat/lon toko, lat/lon pelanggan.
+- Output: jarak lurus bumi dalam kilometer.
+- Ongkir = `jarak_km * tarif_per_km` (dengan pembulatan kebijakan toko).
+
+## 9) Validasi & Aturan
+
+- Produk nonaktif tidak tampil di beranda.
+- Produk stok 0: tampil “Habis” dan nonaktifkan tombol pesan.
+- Checkout antar hanya valid jika jarak <= radius maksimal.
+- Jam tutup: tombol pesan dinonaktifkan (kecuali override admin).
+- Maksimal 5 banner aktif.
+
+## 10) Roadmap Implementasi
+
+### Sprint 1 (MVP dasar)
+- Setup Next.js + Supabase + skema DB.
+- Beranda, detail produk, checkout WA dasar.
+- Panel admin produk + pengaturan toko.
+
+### Sprint 2
+- Diskon timer otomatis.
+- GPS ongkir + radius validasi.
+- Banner slide + kategori + pencarian.
+
+### Sprint 3
+- Manajemen stok + riwayat mutasi.
+- Auto-cetak struk + ekspor PDF.
+- Laporan penjualan sederhana.
+
+## 11) KPI Sukses
+
+- Waktu checkout <= 2 menit.
+- Conversion to WA chat meningkat.
+- Akurasi perhitungan ongkir tinggi.
+- Penurunan order gagal karena stok kosong.
+
+## 12) Risiko & Mitigasi
+
+- **GPS ditolak pengguna** → sediakan input alamat manual + opsi pickup.
+- **Format WA tidak rapi** → gunakan template pesan terstruktur dan dapat diedit.
+- **Stok tidak sinkron** → locking sederhana saat konfirmasi pesanan + log mutasi.
+- **Jam operasional berubah** → sediakan override buka/tutup dari admin.
+
