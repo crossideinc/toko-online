@@ -5,7 +5,7 @@ const prisma = new PrismaClient();
 async function main() {
   console.log("🌱 Seeding database...");
 
-  // Clean existing data
+  // Clean existing data (order matters due to foreign keys)
   await prisma.stockMovement.deleteMany();
   await prisma.orderItem.deleteMany();
   await prisma.order.deleteMany();
@@ -47,7 +47,7 @@ async function main() {
       discountEndsAt: futureDate,
       stock: 50,
       isFeatured: true,
-      imageUrl: "/products/minyak-goreng.jpg",
+      imageUrl: "/products/minyak-goreng.png",
     },
     {
       name: "Beras Premium 5kg",
@@ -59,7 +59,7 @@ async function main() {
       discountEndsAt: null,
       stock: 30,
       isFeatured: true,
-      imageUrl: "/products/beras-premium.jpg",
+      imageUrl: "/products/beras-premium.png",
     },
     {
       name: "Gula Pasir 1kg",
@@ -71,7 +71,7 @@ async function main() {
       discountEndsAt: pastDate, // Expired discount
       stock: 40,
       isFeatured: false,
-      imageUrl: "/products/gula-pasir.jpg",
+      imageUrl: "/products/gula-pasir.png",
     },
     {
       name: "Kecap Manis 600ml",
@@ -83,7 +83,7 @@ async function main() {
       discountEndsAt: futureDate,
       stock: 35,
       isFeatured: false,
-      imageUrl: "/products/kecap-manis.jpg",
+      imageUrl: "/products/kecap-manis.png",
     },
     // Kebersihan
     {
@@ -96,7 +96,7 @@ async function main() {
       discountEndsAt: null,
       stock: 60,
       isFeatured: false,
-      imageUrl: "/products/sabun-cuci-piring.jpg",
+      imageUrl: "/products/sabun-cuci-piring.png",
     },
     {
       name: "Pembersih Lantai 900ml",
@@ -108,7 +108,7 @@ async function main() {
       discountEndsAt: futureDate,
       stock: 45,
       isFeatured: true,
-      imageUrl: "/products/pembersih-lantai.jpg",
+      imageUrl: "/products/pembersih-lantai.png",
     },
     {
       name: "Deterjen Bubuk 900g",
@@ -120,7 +120,7 @@ async function main() {
       discountEndsAt: null,
       stock: 55,
       isFeatured: false,
-      imageUrl: "/products/deterjen-bubuk.jpg",
+      imageUrl: "/products/deterjen-bubuk.png",
     },
     {
       name: "Sapu Ijuk",
@@ -132,7 +132,7 @@ async function main() {
       discountEndsAt: null,
       stock: 20,
       isFeatured: false,
-      imageUrl: "/products/sapu-ijuk.jpg",
+      imageUrl: "/products/sapu-ijuk.png",
     },
     // Makanan
     {
@@ -145,7 +145,7 @@ async function main() {
       discountEndsAt: futureDate,
       stock: 100,
       isFeatured: true,
-      imageUrl: "/products/mie-instan.jpg",
+      imageUrl: "/products/mie-instan.png",
     },
     {
       name: "Teh Celup 25pcs",
@@ -157,7 +157,7 @@ async function main() {
       discountEndsAt: null,
       stock: 70,
       isFeatured: false,
-      imageUrl: "/products/teh-celup.jpg",
+      imageUrl: "/products/teh-celup.png",
     },
     {
       name: "Kopi Bubuk 200g",
@@ -169,7 +169,7 @@ async function main() {
       discountEndsAt: futureDate,
       stock: 40,
       isFeatured: false,
-      imageUrl: "/products/kopi-bubuk.jpg",
+      imageUrl: "/products/kopi-bubuk.png",
     },
     {
       name: "Kerupuk 250g",
@@ -181,7 +181,7 @@ async function main() {
       discountEndsAt: null,
       stock: 50,
       isFeatured: false,
-      imageUrl: "/products/kerupuk.jpg",
+      imageUrl: "/products/kerupuk.png",
     },
     // Perawatan
     {
@@ -194,7 +194,7 @@ async function main() {
       discountEndsAt: futureDate,
       stock: 65,
       isFeatured: false,
-      imageUrl: "/products/sabun-mandi.jpg",
+      imageUrl: "/products/sabun-mandi.png",
     },
     {
       name: "Sampo 340ml",
@@ -206,7 +206,7 @@ async function main() {
       discountEndsAt: null,
       stock: 40,
       isFeatured: true,
-      imageUrl: "/products/sampo.jpg",
+      imageUrl: "/products/sampo.png",
     },
     {
       name: "Pasta Gigi 160g",
@@ -218,7 +218,7 @@ async function main() {
       discountEndsAt: pastDate, // Expired discount
       stock: 55,
       isFeatured: false,
-      imageUrl: "/products/pasta-gigi.jpg",
+      imageUrl: "/products/pasta-gigi.png",
     },
     {
       name: "Hand Sanitizer 500ml",
@@ -230,7 +230,7 @@ async function main() {
       discountEndsAt: null,
       stock: 30,
       isFeatured: false,
-      imageUrl: "/products/hand-sanitizer.jpg",
+      imageUrl: "/products/hand-sanitizer.png",
     },
   ];
 
@@ -243,7 +243,7 @@ async function main() {
   // Create banners
   const banners = [
     {
-      imageUrl: "/banners/banner1.jpg",
+      imageUrl: "/banners/banner1.png",
       title: "Promo Bulan Ini",
       targetType: "none",
       targetValue: "",
@@ -251,7 +251,7 @@ async function main() {
       isActive: true,
     },
     {
-      imageUrl: "/banners/banner2.jpg",
+      imageUrl: "/banners/banner2.png",
       title: "Diskon Kebutuhan Dapur",
       targetType: "category",
       targetValue: "dapur",
@@ -259,7 +259,7 @@ async function main() {
       isActive: true,
     },
     {
-      imageUrl: "/banners/banner3.jpg",
+      imageUrl: "/banners/banner3.png",
       title: "Gratis Ongkir",
       targetType: "none",
       targetValue: "",
@@ -278,7 +278,7 @@ async function main() {
   await prisma.storeSettings.create({
     data: {
       storeName: "Toko Sejahtera",
-      logoUrl: "",
+      logoUrl: "/logo-toko.png",
       address: "Jl. Merdeka No. 10, Jakarta Selatan",
       latitude: -6.2088,
       longitude: 106.8456,

@@ -84,3 +84,27 @@ Work Log:
 Stage Summary:
 - All tests pass, lint is clean
 - App is fully functional on localhost:3000
+
+---
+Task ID: 11
+Agent: Main Agent
+Task: Migrate to Supabase PostgreSQL
+
+Work Log:
+- Created prisma/schema.supabase.prisma with PostgreSQL provider and @map/@@map for snake_case columns
+- Kept prisma/schema.prisma as SQLite for backward compatibility
+- Installed @supabase/supabase-js package
+- Created src/lib/supabase.ts with client and admin instances
+- Created src/app/api/upload/route.ts for image upload to Supabase Storage
+- Created scripts/migrate-to-supabase.ts for one-command migration
+- Created scripts/migrate-to-sqlite.ts for reverting back to SQLite
+- Updated .env with Supabase placeholder variables (commented out)
+- Updated package.json with migrate:supabase and migrate:sqlite scripts
+- Updated seed script to use .png image URLs
+- Verified lint passes and app still works with SQLite
+
+Stage Summary:
+- App is ready for Supabase migration — user just needs to fill in credentials
+- Dual database support: SQLite (development) ↔ Supabase PostgreSQL (production)
+- Supabase Storage integration for image uploads ready
+- Migration scripts: `bun run migrate:supabase` and `bun run migrate:sqlite`

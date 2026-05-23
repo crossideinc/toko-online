@@ -1,0 +1,146 @@
+// =============================================
+// Prisma Schema untuk Supabase PostgreSQL
+// =============================================
+//
+// CARA MIGRASI KE SUPABASE:
+//
+// 1. Copy isi file ini ke prisma/schema.prisma (ganti yang lama)
+// 2. Update .env:
+//    - Comment baris SQLite: # DATABASE_URL="file:/home/z/my-project/db/custom.db"
+//    - Uncomment baris Supabase dan isi credentials
+// 3. Jalankan: bun run db:push
+// 4. Jalankan: bun prisma/seed.ts
+// 5. Di Supabase Dashboard, buat storage bucket "images" (public)
+// 6. Selesai! 🎉
+//
+// =============================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Category {
+  id        String    @id @default(cuid())
+  name      String
+  slug      String    @unique
+  isActive  Boolean   @default(true) @map("is_active")
+  products  Product[]
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+
+  @@map("categories")
+}
+
+model Product {
+  id              String    @id @default(cuid())
+  name            String
+  slug            String    @unique
+  description     String    @default("")
+  categoryId      String    @map("category_id")
+  category        Category  @relation(fields: [categoryId], references: [id])
+  price           Float
+  discountPrice   Float?    @map("discount_price")
+  discountEndsAt  DateTime? @map("discount_ends_at")
+  stock           Int       @default(0)
+  isActive        Boolean   @default(true) @map("is_active")
+  isFeatured      Boolean   @default(false) @map("is_featured")
+  imageUrl        String    @default("") @map("image_url")
+  orderItems      OrderItem[]
+  stockMovements  StockMovement[]
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  @@map("products")
+}
+
+model Banner {
+  id          String   @id @default(cuid())
+  imageUrl    String   @map("image_url")
+  title       String   @default("")
+  targetType  String   @default("none") @map("target_type")
+  targetValue String   @default("") @map("target_value")
+  sortOrder   Int      @default(0) @map("sort_order")
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("banners")
+}
+
+model StoreSettings {
+  id                  String   @id @default(cuid())
+  storeName           String   @default("Toko Online") @map("store_name")
+  logoUrl             String   @default("") @map("logo_url")
+  address             String   @default("")
+  latitude            Float    @default(-6.2088)
+  longitude           Float    @default(106.8456)
+  whatsappNumber      String   @default("6281234567890") @map("whatsapp_number")
+  shippingRatePerKm   Float    @default(5000) @map("shipping_rate_per_km")
+  shippingMaxRadiusKm Float    @default(10) @map("shipping_max_radius_km")
+  openTime            String   @default("08:00") @map("open_time")
+  closeTime           String   @default("21:00") @map("close_time")
+  isOpenOverride      Boolean? @map("is_open_override")
+  paymentInfo         String   @default("Transfer BCA: 123-456-7890 a.n. Toko Online\nQRIS tersedia") @map("payment_info")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  @@map("store_settings")
+}
+
+model Order {
+  id                String      @id @default(cuid())
+  orderCode         String      @unique @map("order_code")
+  customerName      String      @map("customer_name")
+  customerPhone     String      @default("") @map("customer_phone")
+  customerAddress   String      @map("customer_address")
+  customerLatitude  Float?      @map("customer_latitude")
+  customerLongitude Float?      @map("customer_longitude")
+  deliveryType      String      @default("delivery") @map("delivery_type")
+  distanceKm        Float       @default(0) @map("distance_km")
+  shippingFee       Float       @default(0) @map("shipping_fee")
+  subtotal          Float
+  discountTotal     Float       @default(0) @map("discount_total")
+  grandTotal        Float       @map("grand_total")
+  status            String      @default("pending")
+  waMessage         String      @default("") @map("wa_message")
+  items             OrderItem[]
+  createdAt         DateTime    @default(now()) @map("created_at")
+  updatedAt         DateTime    @updatedAt @map("updated_at")
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id                  String  @id @default(cuid())
+  orderId             String  @map("order_id")
+  order               Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId           String  @map("product_id")
+  product             Product @relation(fields: [productId], references: [id])
+  productNameSnapshot String  @map("product_name_snapshot")
+  qty                 Int
+  unitPrice           Float   @map("unit_price")
+  unitDiscountPrice   Float?  @map("unit_discount_price")
+  lineTotal           Float   @map("line_total")
+
+  @@map("order_items")
+}
+
+model StockMovement {
+  id              String   @id @default(cuid())
+  productId       String   @map("product_id")
+  product         Product  @relation(fields: [productId], references: [id])
+  type            String
+  qty             Int
+  note            String   @default("")
+  relatedOrderId  String?  @map("related_order_id")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@map("stock_movements")
+}

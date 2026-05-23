@@ -8,13 +8,13 @@ datasource db {
 }
 
 model Category {
-  id        String   @id @default(cuid())
+  id        String    @id @default(cuid())
   name      String
-  slug      String   @unique
-  isActive  Boolean  @default(true)
+  slug      String    @unique
+  isActive  Boolean   @default(true)
   products  Product[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
 }
 
 model Product {
@@ -41,7 +41,7 @@ model Banner {
   id          String  @id @default(cuid())
   imageUrl    String
   title       String  @default("")
-  targetType  String  @default("none") // product, category, url, none
+  targetType  String  @default("none")
   targetValue String  @default("")
   sortOrder   Int     @default(0)
   isActive    Boolean @default(true)
@@ -50,42 +50,42 @@ model Banner {
 }
 
 model StoreSettings {
-  id                   String  @id @default(cuid())
-  storeName            String  @default("Toko Online")
-  logoUrl              String  @default("")
-  address              String  @default("")
-  latitude             Float   @default(-6.2088)
-  longitude            Float   @default(106.8456)
-  whatsappNumber       String  @default("6281234567890")
-  shippingRatePerKm    Float   @default(5000)
-  shippingMaxRadiusKm  Float   @default(10)
-  openTime             String  @default("08:00")
-  closeTime            String  @default("21:00")
-  isOpenOverride       Boolean?
-  paymentInfo          String  @default("Transfer BCA: 123-456-7890 a.n. Toko Online\nQRIS tersedia")
-  createdAt            DateTime @default(now())
-  updatedAt            DateTime @updatedAt
+  id                  String   @id @default(cuid())
+  storeName           String   @default("Toko Online")
+  logoUrl             String   @default("")
+  address             String   @default("")
+  latitude            Float    @default(-6.2088)
+  longitude           Float    @default(106.8456)
+  whatsappNumber      String   @default("6281234567890")
+  shippingRatePerKm   Float    @default(5000)
+  shippingMaxRadiusKm Float    @default(10)
+  openTime            String   @default("08:00")
+  closeTime           String   @default("21:00")
+  isOpenOverride      Boolean?
+  paymentInfo         String   @default("Transfer BCA: 123-456-7890 a.n. Toko Online\nQRIS tersedia")
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
 }
 
 model Order {
-  id               String      @id @default(cuid())
-  orderCode        String      @unique
-  customerName     String
-  customerPhone    String      @default("")
-  customerAddress  String
-  customerLatitude Float?
+  id                String      @id @default(cuid())
+  orderCode         String      @unique
+  customerName      String
+  customerPhone     String      @default("")
+  customerAddress   String
+  customerLatitude  Float?
   customerLongitude Float?
-  deliveryType     String      @default("delivery") // delivery, pickup
-  distanceKm       Float       @default(0)
-  shippingFee      Float       @default(0)
-  subtotal         Float
-  discountTotal    Float       @default(0)
-  grandTotal       Float
-  status           String      @default("pending") // pending, confirmed, delivered, cancelled
-  waMessage        String      @default("")
-  items            OrderItem[]
-  createdAt        DateTime    @default(now())
-  updatedAt        DateTime    @updatedAt
+  deliveryType      String      @default("delivery")
+  distanceKm        Float       @default(0)
+  shippingFee       Float       @default(0)
+  subtotal          Float
+  discountTotal     Float       @default(0)
+  grandTotal        Float
+  status            String      @default("pending")
+  waMessage         String      @default("")
+  items             OrderItem[]
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
 }
 
 model OrderItem {
@@ -105,7 +105,7 @@ model StockMovement {
   id              String   @id @default(cuid())
   productId       String
   product         Product  @relation(fields: [productId], references: [id])
-  type            String   // in, out, adjustment
+  type            String
   qty             Int
   note            String   @default("")
   relatedOrderId  String?
